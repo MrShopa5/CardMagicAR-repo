@@ -6,7 +6,6 @@ dpkg не нужен: control читается прямо из ar-архива .
 Использование:
     python3 make_repo.py <deb-файл> <выходная-папка> [иконка-репозитория.png]
 """
-import gzip
 import hashlib
 import io
 import lzma
@@ -14,6 +13,7 @@ import os
 import shutil
 import sys
 import tarfile
+import zlib
 
 
 def file_hash(path: str, algo: str) -> str:
@@ -53,7 +53,7 @@ def read_control(deb: str) -> str:
     raw = members[key]
     print(f"control member {key}: {len(raw)} bytes, head={raw[:8].hex()}")
     if key.endswith(".gz") and raw[:2] == b"\x1f\x8b":
-        raw = gzip.decompress(raw)
+        raw = zlib.decompress(raw, 16 + zlib.MAX_WBITS)
     elif key.endswith(".xz"):
         raw = lzma.decompress(raw)
     with tarfile.open(fileobj=io.BytesIO(raw)) as tf:
@@ -104,9 +104,9 @@ def main() -> None:
         f.write(packages)
 
     packages_gz_path = os.path.join(out, "Packages.gz")
+    comp = zlib.compressobj(9, zlib.DEFLATED, 16 + zlib.MAX_WBITS)
     with open(packages_gz_path, "wb") as raw:
-        with gzip.GzipFile(fileobj=raw, mode="wb", mtime=0) as gz:
-            gz.write(packages.encode("utf-8"))
+        raw.write(comp.compress(packages.encode("utf-8")) + comp.flush())
 
     release_lines = [
         "Origin: MrShopa5",
