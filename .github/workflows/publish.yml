@@ -32,7 +32,7 @@ jobs:
       - name: Assemble APT repository
         run: |
           python3 builder/make_repo.py \
-            src/build/CardMagicAR_1.5_iphoneos-arm64.deb \
+            src/build/CardMagicAR_1.6_iphoneos-arm64.deb \
             publish \
             src/CardMagicAR/Assets.xcassets/AppIcon.appiconset/AppIcon-1024.png \
             src/packaging/control
@@ -45,6 +45,6 @@ jobs:
           git add -A
           git -c user.name="github-actions[bot]" \
               -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
-              commit -q -m "Publish CardMagicAR 1.5"
+              commit -q -m "Publish CardMagicAR 1.6"
           git remote add origin "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git"
           git push -q --force origin gh-pages
