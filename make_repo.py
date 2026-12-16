@@ -51,7 +51,8 @@ def read_control(deb: str) -> str:
     if key is None:
         raise ValueError("control.tar не найден в .deb")
     raw = members[key]
-    if key.endswith(".gz"):
+    print(f"control member {key}: {len(raw)} bytes, head={raw[:8].hex()}")
+    if key.endswith(".gz") and raw[:2] == b"\x1f\x8b":
         raw = gzip.decompress(raw)
     elif key.endswith(".xz"):
         raw = lzma.decompress(raw)
@@ -70,6 +71,7 @@ def main() -> None:
     deb = os.path.abspath(sys.argv[1])
     out = os.path.abspath(sys.argv[2])
     icon = sys.argv[3] if len(sys.argv) > 3 else None
+    control_file = sys.argv[4] if len(sys.argv) > 4 else None
 
     if not os.path.isfile(deb):
         print(f"deb not found: {deb}", file=sys.stderr)
@@ -83,7 +85,14 @@ def main() -> None:
     deb_dst = os.path.join(pool, deb_name)
     shutil.copy2(deb, deb_dst)
 
-    control = read_control(deb_dst).strip()
+    if control_file and os.path.isfile(control_file):
+        with open(control_file, "r", encoding="utf-8") as f:
+            control = f.read().strip()
+        # Installed-Size не обязателен в Packages, но пусть будет в стиле control
+        if "Installed-Size:" not in control:
+            control += ""
+    else:
+        control = read_control(deb_dst).strip()
     size = os.path.getsize(deb_dst)
     stanza_lines = [control, f"Filename: pool/{deb_name}", f"Size: {size}"]
     for field, algo in (("MD5sum", "md5"), ("SHA1", "sha1"), ("SHA256", "sha256")):

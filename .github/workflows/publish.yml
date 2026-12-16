@@ -34,7 +34,7 @@ jobs:
           python3 builder/make_repo.py \
             src/build/CardMagicAR_1.0_iphoneos-arm64.deb \
             publish \
-            src/CardMagicAR/Assets.xcassets/AppIcon.appiconset/AppIcon-1024.png
+            src/CardMagicAR/Assets.xcassets/AppIcon.appiconset/AppIcon-1024.png `n            src/packaging/control
 
       - name: Push to gh-pages
         run: |
