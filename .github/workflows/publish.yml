@@ -26,11 +26,8 @@ jobs:
         with:
           path: builder
 
-      - name: Install dpkg
-        run: brew install dpkg
-
       - name: Build .deb
-        run: bash src/packaging/build_deb.sh
+        run: python3 src/packaging/build_deb.py
 
       - name: Assemble APT repository
         run: |

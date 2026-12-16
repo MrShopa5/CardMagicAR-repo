@@ -1,15 +1,19 @@
 #!/usr/bin/env python3
 """Собирает APT-репозиторий (Packages, Packages.gz, Release) для Sileo из .deb.
 
+dpkg не нужен: control читается прямо из ar-архива .deb.
+
 Использование:
     python3 make_repo.py <deb-файл> <выходная-папка> [иконка-репозитория.png]
 """
 import gzip
 import hashlib
+import io
+import lzma
 import os
 import shutil
-import subprocess
 import sys
+import tarfile
 
 
 def file_hash(path: str, algo: str) -> str:
@@ -18,6 +22,44 @@ def file_hash(path: str, algo: str) -> str:
         for chunk in iter(lambda: f.read(1 << 20), b""):
             h.update(chunk)
     return h.hexdigest()
+
+
+def read_deb_members(path: str):
+    """Возвращает словарь {имя: содержимое} для членов ar-архива .deb."""
+    with open(path, "rb") as f:
+        data = f.read()
+    if data[:8] != b"!<arch>\n":
+        raise ValueError("не ar-архив")
+    members = {}
+    pos = 8
+    while pos + 60 <= len(data):
+        header = data[pos:pos + 60]
+        pos += 60
+        name = header[0:16].decode("ascii", "replace").strip().rstrip("/")
+        try:
+            size = int(header[48:58].decode("ascii").strip())
+        except ValueError:
+            break
+        members[name] = data[pos:pos + size]
+        pos += size + (size % 2)
+    return members
+
+
+def read_control(deb: str) -> str:
+    members = read_deb_members(deb)
+    key = next((k for k in members if k.startswith("control.tar")), None)
+    if key is None:
+        raise ValueError("control.tar не найден в .deb")
+    raw = members[key]
+    if key.endswith(".gz"):
+        raw = gzip.decompress(raw)
+    elif key.endswith(".xz"):
+        raw = lzma.decompress(raw)
+    with tarfile.open(fileobj=io.BytesIO(raw)) as tf:
+        for member in tf.getmembers():
+            if os.path.basename(member.name) == "control":
+                return tf.extractfile(member).read().decode("utf-8")
+    raise ValueError("control не найден внутри control.tar")
 
 
 def main() -> None:
@@ -41,16 +83,11 @@ def main() -> None:
     deb_dst = os.path.join(pool, deb_name)
     shutil.copy2(deb, deb_dst)
 
-    # Поля control берём прямо из .deb
-    control = subprocess.check_output(
-        ["dpkg-deb", "-f", deb_dst], text=True
-    ).strip()
-
+    control = read_control(deb_dst).strip()
     size = os.path.getsize(deb_dst)
     stanza_lines = [control, f"Filename: pool/{deb_name}", f"Size: {size}"]
     for field, algo in (("MD5sum", "md5"), ("SHA1", "sha1"), ("SHA256", "sha256")):
         stanza_lines.append(f"{field}: {file_hash(deb_dst, algo)}")
-    # Порядок полей в Packages не критичен, но пустых строк внутри быть не должно
     packages = "\n".join(line for line in "\n".join(stanza_lines).splitlines() if line.strip()) + "\n\n"
 
     packages_path = os.path.join(out, "Packages")
@@ -62,7 +99,6 @@ def main() -> None:
         with gzip.GzipFile(fileobj=raw, mode="wb", mtime=0) as gz:
             gz.write(packages.encode("utf-8"))
 
-    # Release с контрольными суммами индексов
     release_lines = [
         "Origin: MrShopa5",
         "Label: CardMagicAR",
@@ -77,9 +113,7 @@ def main() -> None:
         release_lines.append(f"{header}:")
         for fname in ("Packages", "Packages.gz"):
             p = os.path.join(out, fname)
-            release_lines.append(
-                f" {file_hash(p, algo)} {os.path.getsize(p)} {fname}"
-            )
+            release_lines.append(f" {file_hash(p, algo)} {os.path.getsize(p)} {fname}")
     with open(os.path.join(out, "Release"), "w", encoding="utf-8", newline="\n") as f:
         f.write("\n".join(release_lines) + "\n")
 
