@@ -129,6 +129,43 @@ def main() -> None:
     if icon and os.path.isfile(icon):
         shutil.copy2(icon, os.path.join(out, "CydiaIcon.png"))
 
+    # Sileo / браузер на корневом URL ждут index.html
+    index_html = """<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CardMagicAR - Sileo repository</title>
+<style>
+  body{font-family:-apple-system,system-ui,sans-serif;background:#0f1115;color:#e8eaf0;margin:0;padding:32px 20px;line-height:1.5}
+  main{max-width:560px;margin:0 auto}
+  h1{font-size:1.5rem;margin:0 0 4px}
+  p{color:#a7adba;margin:8px 0}
+  code{background:#1b1f27;border-radius:6px;padding:2px 6px;color:#e8eaf0;word-break:break-all}
+  a{color:#7aa2ff}
+  ol{padding-left:20px}
+  li{margin:6px 0}
+</style>
+</head>
+<body>
+<main>
+<h1>CardMagicAR</h1>
+<p>Sileo repository for <strong>Card Magic AR</strong> (rootless, iphoneos-arm64).</p>
+<p>Add this URL in Sileo: <strong>Sources &rarr; +</strong></p>
+<p><code>https://mrshopa5.github.io/CardMagicAR-repo/</code></p>
+<ol>
+  <li>Open Sileo &rarr; Sources &rarr; +</li>
+  <li>Paste the URL above and tap Add</li>
+  <li>Refresh and install <strong>Card Magic AR</strong></li>
+</ol>
+<p>APT index: <a href="Release">Release</a> &middot; <a href="Packages">Packages</a></p>
+</main>
+</body>
+</html>
+"""
+    with open(os.path.join(out, "index.html"), "w", encoding="utf-8", newline="\n") as f:
+        f.write(index_html)
+
     print("repository assembled in", out)
     for name in sorted(os.listdir(out)):
         print("  ", name)
