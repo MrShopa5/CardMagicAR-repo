@@ -108,6 +108,11 @@ def main() -> None:
     with open(packages_gz_path, "wb") as raw:
         raw.write(comp.compress(packages.encode("utf-8")) + comp.flush())
 
+    # APT по умолчанию любит Packages.xz — кладём и его
+    packages_xz_path = os.path.join(out, "Packages.xz")
+    with open(packages_xz_path, "wb") as raw:
+        raw.write(lzma.compress(packages.encode("utf-8"), format=lzma.FORMAT_XZ, preset=9))
+
     release_lines = [
         "Origin: MrShopa5",
         "Label: CardMagicAR",
@@ -120,7 +125,7 @@ def main() -> None:
     ]
     for header, algo in (("MD5Sum", "md5"), ("SHA1", "sha1"), ("SHA256", "sha256")):
         release_lines.append(f"{header}:")
-        for fname in ("Packages", "Packages.gz"):
+        for fname in ("Packages", "Packages.gz", "Packages.xz"):
             p = os.path.join(out, fname)
             release_lines.append(f" {file_hash(p, algo)} {os.path.getsize(p)} {fname}")
     with open(os.path.join(out, "Release"), "w", encoding="utf-8", newline="\n") as f:
