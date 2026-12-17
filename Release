@@ -1,0 +1,20 @@
+Origin: MrShopa5
+Label: CardMagicAR
+Suite: stable
+Version: 1.0
+Codename: ios
+Architectures: iphoneos-arm64
+Components: main
+Description: Card Magic AR — Sileo repository
+MD5Sum:
+ 8ea7497be08be0d8c6c0f263b451ed53 618 Packages
+ e5b3a18029e88b0f95f11a514df7d5b6 477 Packages.gz
+ 16b8166cca3bad499e21e03d948fb79d 524 Packages.xz
+SHA1:
+ f10bf87d754f8d08fc05897cf4a0df734e6263bf 618 Packages
+ f99181f068f8f955d4d0cf6c5ce274af93d606dd 477 Packages.gz
+ 46c053ae209ba54a64e8d8bc1070cb09d33c6e51 524 Packages.xz
+SHA256:
+ e5b411d108e15fd5cbe1281c64f643c484cdf20d2c0efc175b11bfe431914fdc 618 Packages
+ 5a5982ba70a98374e3fde10062f73fc1b00b44f60398c79f4284760327987df2 477 Packages.gz
+ 8e123b032dc414116a0f1324edfd4733ffacaa0d78bed0fd5de71486722328df 524 Packages.xz

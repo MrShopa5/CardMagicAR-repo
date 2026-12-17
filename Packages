@@ -1,0 +1,15 @@
+Package: com.example.cardmagicar
+Name: Card Magic AR
+Version: 1.20
+Architecture: iphoneos-arm64
+Description: AR-инструмент для карточных фокусов: подмена игральной карты в кадре камеры, отключение щелчком пальцами.
+Maintainer: you@example.com
+Author: you
+Section: Applications
+Depends: firmware (>= 15.0)
+Filename: pool/CardMagicAR_1.20_iphoneos-arm64.deb
+Size: 845138
+MD5sum: 938f9cb7b1441e571591dac1959f8d44
+SHA1: 3a103e7decfbec650a7de9d2681f9f5dfbb80a93
+SHA256: 6606a072a0e9acf1c8347861eaa460b2615101217dfc605aa028d5edcced9940
+
